@@ -96,6 +96,12 @@ export function Editor() {
   });
   const [status, setStatus] = useState<Status>('connecting');
   const [synced, setSynced] = useState(false); // the code has arrived from the server at least once
+  // A gallery shader's saved copy (web/public/snapshots, made by `npm run snapshot`), served by the CDN.
+  // It is shown read-only and run until the live document arrives, so a sleeping server never means
+  // an empty editor. It is never written into the shared document.
+  const [snapshot, setSnapshot] = useState<{ title: string; code: string } | null>(null);
+  const snapshotEl = useRef<HTMLDivElement>(null);
+  const showSnapshot = snapshot !== null && !synced;
   const everConnected = useRef(false);
   const [errors, setErrors] = useState<CompileError[]>([]);
   const [peers, setPeers] = useState<Peer[]>([]);
@@ -139,6 +145,35 @@ export function Editor() {
       window.clearTimeout(retry);
     };
   }, [id]);
+
+  // Fetch the saved copy, if this shader is in the gallery. Any other address answers with the app's
+  // index.html (the CDN's catch-all), which fails to parse and is ignored.
+  useEffect(() => {
+    let cancelled = false;
+    setSnapshot(null);
+    fetch(`/snapshots/${id}.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s: { title?: unknown; code?: unknown } | null) => {
+        if (!cancelled && s && typeof s.code === 'string') setSnapshot({ title: typeof s.title === 'string' ? s.title : '', code: s.code });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  // Until the live document arrives: run the saved copy, show its title, and show its code read-only.
+  useEffect(() => {
+    if (!snapshot || synced) return;
+    rendererRef.current?.setCode(snapshot.code);
+    setTitle((t) => t || snapshot.title);
+    if (!snapshotEl.current) return;
+    const view = new EditorView({
+      parent: snapshotEl.current,
+      state: EditorState.create({ doc: snapshot.code, extensions: [basicSetup, cpp(), editorTheme, lockExtensions(true)] }),
+    });
+    return () => view.destroy();
+  }, [snapshot, synced]);
 
   // "Connecting…" for more than a few seconds almost always means the free server is waking up.
   const [slow, setSlow] = useState(false);
@@ -603,6 +638,8 @@ export function Editor() {
           <span>
             {everConnected.current ? (
               <><b>Reconnecting…</b> The connection to the server dropped. Your edits are kept and sync as soon as it's back.</>
+            ) : showSnapshot ? (
+              <><b>Waking the server…</b> This is the saved copy, running for real. Live editing and other people's cursors join in when the free server is up, within a minute.</>
             ) : (
               <><b>Waking the server…</b> The free server sleeps when nobody has used it for a while. Waking it takes up to a minute; the code appears as soon as it's up.</>
             )}
@@ -611,10 +648,12 @@ export function Editor() {
       )}
       <main className={refOpen ? 'split with-ref' : 'split'} ref={splitEl} style={{ '--split': `${split}%` } as React.CSSProperties}>
         <div className="code-pane">
-          <div className="editor" ref={editorEl} />
+          {/* The live editor stays mounted (it connects in the background) but hidden behind the saved copy. */}
+          <div className="editor" ref={editorEl} hidden={showSnapshot} />
+          {showSnapshot && <div className="editor" ref={snapshotEl} />}
           <div className="codebar">
             {!synced
-              ? <span>Loading code…</span>
+              ? <span>{showSnapshot ? 'Saved copy · connecting…' : 'Loading code…'}</span>
               : errors.length > 0
                 ? <button className="link bad" onClick={() => jumpToLine(errors[0].line)} title="Go to the first error">{errors.length} {errors.length === 1 ? 'error' : 'errors'}</button>
                 : <span className="good">✓ Compiled</span>}
