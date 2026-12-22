@@ -11,6 +11,7 @@
     "dev": "npm run dev -w server & npm run dev -w web",
     "build": "npm run build -w web && npm run build -w server",
     "test": "npm test -w server && npm test -w agent",
-    "typecheck": "npm run typecheck -w server && npm run typecheck -w web && npm run typecheck -w agent"
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w web && npm run typecheck -w agent",
+    "snapshot": "node scripts/snapshot-gallery.mjs"
   }
 }

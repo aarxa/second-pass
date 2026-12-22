@@ -27,6 +27,15 @@ the site.
 
 Every merge to main rebuilds it, like Render.
 
+### While the server wakes
+Two things keep a sleeping server from showing as an empty page:
+- **Saved copies of gallery shaders.** `npm run snapshot` writes each gallery shader's code and title to
+  `web/public/snapshots/<id>.json`. The editor shows that copy read-only and runs it at once, then
+  switches to the live document when the server answers. Gallery pieces are read-only, so a copy stays
+  right; run it again and commit after adding or changing a gallery piece.
+- **An early wake-up.** The app calls `/api/health` as soon as any page opens, so the server is usually
+  awake by the time someone reaches the editor or the gallery.
+
 ### Live agent runs with the site on Netlify
 `--room` takes the editor link you are looking at; add `--collab` so the agent connects where the
 editor does:

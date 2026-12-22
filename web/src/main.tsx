@@ -16,6 +16,10 @@ import { Runs } from './Runs';
 import { Replay } from './Replay';
 import './styles.css';
 
+// The server sleeps on its free tier and takes up to a minute to wake. Start waking it the moment
+// anyone opens the site, so it is usually up by the time they reach the editor or the gallery.
+fetch('/api/health', { cache: 'no-store' }).catch(() => {});
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
