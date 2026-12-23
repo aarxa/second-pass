@@ -42,6 +42,10 @@ Two things keep a sleeping server from showing as an empty page:
   to the gallery or taking one out. Forking, new shaders and live editing still need the server.
 - **An early wake-up.** The app calls `/api/health` as soon as any page opens, so the server is usually
   awake by the time someone reaches the editor or the gallery.
+- **Kept awake during reviews.** `.github/workflows/keep-awake.yml` pings `/api/health` every
+  5 minutes until the date in `AWAKE_UNTIL`, then stops. Render's free plan gives 750 hours a month
+  across all free services, so only keep the window open while it matters. GitHub can delay
+  scheduled runs, so the server may still nap now and then.
 
 ### Live agent runs with the site on Netlify
 `--room` takes the editor link you are looking at; add `--collab` so the agent connects where the
