@@ -29,10 +29,17 @@ Every merge to main rebuilds it, like Render.
 
 ### While the server wakes
 Two things keep a sleeping server from showing as an empty page:
-- **Saved copies of gallery shaders.** `npm run snapshot` writes each gallery shader's code and title to
-  `web/public/snapshots/<id>.json`. The editor shows that copy read-only and runs it at once, then
-  switches to the live document when the server answers. Gallery pieces are read-only, so a copy stays
-  right; run it again and commit after adding or changing a gallery piece.
+- **A saved copy of the gallery.** `npm run snapshot` writes into `web/public/snapshots/`:
+  - `gallery.json`, the gallery list. The Gallery page shows it at once, with the saved thumbnails, and
+    swaps in the server's list when it answers. If Netlify gives up on a server that's still waking, the
+    page keeps trying quietly for about a minute instead of showing an error.
+  - `thumbs/<id>.webp`, each thumbnail. A saved one is used only while the item's `thumbnailAt` still
+    matches, so a newer picture on the server is never hidden.
+  - `<id>.json`, each shader's code and title. The editor shows that copy read-only and runs it at once,
+    then switches to the live document when the server answers. Hover previews in the gallery use it too.
+
+  Gallery pieces are read-only, so the copies stay right; run it again and commit after adding a shader
+  to the gallery or taking one out. Forking, new shaders and live editing still need the server.
 - **An early wake-up.** The app calls `/api/health` as soon as any page opens, so the server is usually
   awake by the time someone reaches the editor or the gallery.
 
