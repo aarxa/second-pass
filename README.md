@@ -6,6 +6,11 @@ time, Google-Docs style, with each person's cursor and name visible. Or ask the 
 shader, renders it, has a vision model judge the frames against your request, and takes another pass
 until it's right.
 
+[![An agent run, replayed: the agent types a synthwave shader, a vision model scores its frames 6/10, and its second pass scores 8/10](docs/media/agent-replay.webp)](https://second-pass.netlify.app/agent/synthwave)
+
+*An agent run, replayed at 2×. The agent writes a shader for "a synthwave sunset", renders frames, and a vision
+model scores them 6/10 against the brief. It revises from the judge's notes, and its second pass scores 8/10.*
+
 The name is a graphics pun: a render *pass*, and another try until the shader *passes*.
 
 **Live: https://second-pass.netlify.app** · **Watch the agent work: https://second-pass.netlify.app/agent**
@@ -13,9 +18,9 @@ The name is a graphics pun: a render *pass*, and another try until the shader *p
 
 ![Five shaders from the gallery: a black hole, a Mandelbrot dive, an aurora, a jellyfish and a synthwave sunset](docs/media/gallery-strip.jpg)
 
-Pages, runs and replays are static files on Netlify and open instantly. The editor and the gallery talk
-to a free server on Render that sleeps when idle, so the first visit after ~15 quiet minutes can take up
-to a minute to connect. How the pieces are hosted: [docs/HOSTING.md](docs/HOSTING.md).
+Pages, runs, replays and the gallery's shaders are static files on Netlify and open instantly. Starting a
+new shader, forking and live editing go through a free server on Render that sleeps when idle, so the first
+of those after ~15 quiet minutes can take up to a minute to connect. How the pieces are hosted: [docs/HOSTING.md](docs/HOSTING.md).
 
 Measured on the live deployment (Render, Oregon; client in San Jose): an edit typed by one user shows
 up for another in **42 ms at p50, 114 ms at p95** over `wss://` (30 edits, one network round trip
